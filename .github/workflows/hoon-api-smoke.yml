@@ -1,0 +1,70 @@
+name: Shared HOON API smoke checks
+
+on:
+  push:
+    branches:
+      - feature/shared-hoon-apis
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/hoon-api-smoke.yml"
+
+jobs:
+  api-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check shared API health and route availability
+        run: |
+          node --input-type=module <<'NODE'
+          const services = [
+            {
+              name: "Python",
+              base: "https://hoon-python-api.onrender.com",
+              routes: ["/health", "/health/modules", "/api/tiktok", "/api/tiktok/stream", "/instagram/info", "/instagram/video", "/instagram/image"]
+            },
+            {
+              name: "JavaScript",
+              base: "https://hoon-js-api.onrender.com",
+              routes: ["/health", "/health/modules"]
+            }
+          ];
+
+          const timeout = AbortSignal.timeout(45000);
+          let failed = false;
+
+          for (const service of services) {
+            console.log(`\\n[HOON API] ${service.name}: ${service.base}`);
+
+            for (const route of service.routes) {
+              try {
+                const response = await fetch(`${service.base}${route}`, {
+                  method: "GET",
+                  redirect: "follow",
+                  signal: timeout,
+                  headers: { Accept: "application/json" }
+                });
+
+                // Protected endpoints can correctly reject an unauthenticated
+                // health probe. 401/403/400/422 prove the route is mounted;
+                // 404 and 5xx indicate a broken route/service.
+                const routeExists = response.status !== 404 && response.status < 500;
+                console.log(`${route}: HTTP ${response.status} ${routeExists ? "OK" : "FAIL"}`);
+
+                if (!routeExists) failed = true;
+              } catch (error) {
+                console.error(`${route}: ERROR ${error.message}`);
+                failed = true;
+              }
+            }
+          }
+
+          if (failed) process.exit(1);
+          console.log("\\nAll shared API health/route checks passed.");
+          NODE
