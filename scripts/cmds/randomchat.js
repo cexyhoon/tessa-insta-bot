@@ -57,7 +57,8 @@ module.exports = {
       return message.reply("ব্যবহার: randomchat start | randomchat stop | randomchat status");
     }
     if (state.status === "paired") return message.reply("আপনি ইতিমধ্যে একজনের সঙ্গে connected আছেন। বন্ধ করতে randomchat stop লিখুন।");
-    if (state.status === "waiting") return message.reply("⏳ আপনি আগেই match queue-তে আছেন।");
+    if (state.status === "waiting" && now - Number(state.waitingAt || 0) <= WAIT_TIMEOUT_MS) return message.reply("⏳ আপনি আগেই match queue-তে আছেন।");
+    if (state.status === "waiting") await threadsData.set(threadID, { status: "idle" }, "data.randomChat");
 
     const all = await threadsData.getAll();
     const now = Date.now();
@@ -91,6 +92,8 @@ module.exports = {
   onChat: async function ({ event, api, threadsData, prefix }) {
     const body = String(event.body || "").trim();
     if (!body || body.startsWith(prefix || ".")) return;
+    const firstWord = body.split(/\\s+/)[0].toLowerCase();
+    if (["randomchat", "rchat"].includes(firstWord)) return;
     const threadID = String(event.threadID);
     const current = await threadsData.get(threadID);
     const state = current?.data?.randomChat;
