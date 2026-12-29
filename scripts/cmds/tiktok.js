@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { getApiConfig, apiHeaders } = require("../utils/hoonApi");
 const fs = require("fs-extra");
 const path = require("path");
 
@@ -38,28 +39,7 @@ module.exports = {
         );
       }
 
-      /*
-       * ==========================================
-       * RAW GITHUB API CONFIG
-       * ==========================================
-       */
-
-      const rawApi =
-        "https://raw.githubusercontent.com/bdrakib6t9/HOON/main/apiUrl.json";
-
-      const apiConfig = await axios.get(rawApi, {
-        timeout: 30000
-      });
-
-      const baseUrl = String(apiConfig.data?.tik || "")
-        .trim()
-        .replace(/\/+$/, "");
-
-      if (!baseUrl) {
-        return message.reply(
-          "❌ | TikTok API URL not found in apiUrl.json."
-        );
-      }
+      const { python: baseUrl } = await getApiConfig();
 
       /*
        * ==========================================
@@ -81,14 +61,13 @@ module.exports = {
           type: "keyword",
           query,
           limit: 10,
-          cursor: 0,
           fan_out: 1
         },
         {
           timeout: 120000,
-          headers: {
+          headers: apiHeaders({
             "Content-Type": "application/json"
-          }
+          })
         }
       );
 
@@ -451,16 +430,9 @@ ${error.response?.data?.detail ||
 
       /*
        * ==========================================
-       * VIDEO URL
+       * DOWNLOAD THROUGH HOON PYTHON API
+       * GET /api/tiktok/stream?url=...
        * ==========================================
-       *
-       * We don't use TikTok CDN URL directly.
-       *
-       * API:
-       * GET /video?url=VIDEO_URL
-       *
-       * First resolve video ID to
-       * actual TikTok video URL.
        */
 
       const tiktokUrl =
@@ -468,107 +440,43 @@ ${error.response?.data?.detail ||
           video.author
         )}/video/${video.id}`;
 
-      const videoResponse =
-        await axios.get(
-          `${Reply.baseUrl}/video`,
-          {
-            params: {
-              url: tiktokUrl
-            },
+      const response = await axios.get(
+        `${Reply.baseUrl}/api/tiktok/stream`,
+        {
+          params: { url: tiktokUrl },
+          responseType: "arraybuffer",
+          timeout: 300000,
+          maxContentLength: Infinity,
+          maxBodyLength: Infinity,
+          headers: apiHeaders()
+        }
+      );
 
-            timeout: 120000
-          }
-        );
-
-      const videoData =
-        videoResponse.data;
-
-      /*
-       * ==========================================
-       * GET DOWNLOAD URL
-       * ==========================================
-       */
-
-      let downloadUrl =
-        videoData?.data?.download_url ||
-        videoData?.data?.play_url ||
-        null;
-
-      if (!downloadUrl) {
-        throw new Error(
-          "Download URL not found from TikTok API."
-        );
-      }
-
-      /*
-       * ==========================================
-       * DOWNLOAD USING API
-       * ==========================================
-       *
-       * IMPORTANT:
-       * The Render API /download endpoint
-       * uses yt-dlp, so the bot does not
-       * directly hit TikTok CDN.
-       */
-
-      const response =
-        await axios.get(
-          `${Reply.baseUrl}/download`,
-          {
-            params: {
-              url: tiktokUrl
-            },
-
-            responseType:
-              "arraybuffer",
-
-            timeout: 300000,
-
-            maxContentLength:
-              Infinity,
-
-            maxBodyLength:
-              Infinity
-          }
-        );
-
-      /*
-       * Validate response
-       */
+      const contentType = String(
+        response.headers["content-type"] || ""
+      ).toLowerCase();
 
       if (
         !response.data ||
-        !response.data.length
+        !response.data.length ||
+        (!contentType.includes("video/") &&
+          !contentType.includes("application/octet-stream"))
       ) {
+        const body = Buffer.from(response.data || []).toString("utf8").slice(0, 1000);
         throw new Error(
-          "Empty video response."
+          `TikTok API returned a non-video response (${contentType || "unknown"}): ${body}`
         );
       }
 
-      /*
-       * Save MP4
-       */
-
+      /* Save MP4 */
       await fs.writeFile(
         filePath,
-        Buffer.from(
-          response.data
-        )
+        Buffer.from(response.data)
       );
 
-      /*
-       * Check file
-       */
-
-      const stat =
-        await fs.stat(
-          filePath
-        );
-
+      const stat = await fs.stat(filePath);
       if (!stat.size) {
-        throw new Error(
-          "Downloaded video file is empty."
-        );
+        throw new Error("Downloaded video file is empty.");
       }
 
       /*
