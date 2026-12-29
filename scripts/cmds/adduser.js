@@ -50,7 +50,7 @@ module.exports = {
         return message.reply("❌ এই hoonica version-এ group member add API পাওয়া যায়নি।");
       }
       try {
-        for (const id of ids) await api.addUserToGroup(id, threadID);
+        for (const id of ids) await api.addUserToGroup(threadID, id);
       } catch (error) {
         failed.push("Instagram API: " + error.message);
       }
