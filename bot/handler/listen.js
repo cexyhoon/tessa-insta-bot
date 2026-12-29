@@ -76,13 +76,14 @@ function makeLatencyTracker(enabled) {
     while (queue.length && now - queue[0].t0 > TTL_MS) queue.shift();
   };
   return {
-    onDetect(threadID, timestampMs, messageID) {
+    onDetect(threadID, timestampMs, messageID, source) {
       if (!enabled) return;
       const key = String(threadID);
       const queue = pending.get(key) || [];
       prune(queue);
       queue.push({
         messageID: messageID || null,
+        source: source || "unknown",
         t0: Date.now(),
         detectMs: timestampMs ? Date.now() - toMillis(timestampMs) : null
       });
@@ -121,7 +122,7 @@ function makeLatencyTracker(enabled) {
       logger.info(
         "LATENCY",
         `total=${Math.round(total)}ms thread=${threadID} ` +
-        `(detect=${p.detectMs == null ? "?" : Math.round(p.detectMs)}ms ` +
+        `(source=${p.source} detect=${p.detectMs == null ? "?" : Math.round(p.detectMs)}ms ` +
         `normalize=${p.normalizeMs == null ? "?" : Math.round(p.normalizeMs)}ms ` +
         `handler=${p.handlerMs == null ? "?" : Math.round(p.handlerMs)}ms send=${Math.round(ms)}ms)`
       );
@@ -133,7 +134,8 @@ function startListening(api) {
   const normalizer = new EventNormalizer(api);
   const runHandler = handlerAction(api);
   const config = global.InstaBot.config || {};
-  const latency = makeLatencyTracker(config.latencyLog !== false);
+  // Keep latency diagnostics on by default; set INSTAGRAM_LATENCY_LOG=false to silence them.
+  const latency = makeLatencyTracker(process.env.INSTAGRAM_LATENCY_LOG !== "false");
 
   // Time every outbound send and close out the pending reply's latency record
   // when the first one for a thread leaves. Wrapped once, on the shared client.
@@ -246,7 +248,7 @@ function startListening(api) {
     setTimeout(armListener, wait);
   };
 
-  const onEvent = async (raw) => {
+  const onEvent = async (raw, source = "listener") => {
     if (!raw) return;
     watchdog.noteInbound();
     // The push names a thread by its internal thread_id; the poller uses the
@@ -263,7 +265,7 @@ function startListening(api) {
       logger.info("LISTEN", `deduped duplicate ${raw.messageID || raw.itemID || "?"} thread=${threadID}`);
       return;
     }
-    latency.onDetect(threadID, raw.timestamp, raw.messageID || raw.itemID);
+    latency.onDetect(threadID, raw.timestamp, raw.messageID || raw.itemID, source);
 
     let event;
     const tNorm = Date.now();
@@ -388,7 +390,7 @@ function startListening(api) {
         }
         return;
       }
-      void onEvent(raw);
+      void onEvent(raw, "safety-poll");
     }, safetyPollMs);
     logger.info("LISTEN", `realtime push primary; safety poll every ${safetyPollMs}ms`);
   };
