@@ -35,7 +35,7 @@ module.exports = {
     const failed = [];
     for (const id of targets) {
       try {
-        const removedResult = await api.removeUserFromGroup(id, threadID);
+        const removedResult = await api.removeUserFromGroup(threadID, id);
         if (removedResult === false) throw new Error("Instagram did not accept the remove request");
         removed++;
         await new Promise(resolve => setTimeout(resolve, 700));
