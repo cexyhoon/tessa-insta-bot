@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { getApiConfig, apiHeaders } = require("../utils/hoonApi");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -44,29 +45,9 @@ module.exports = {
     let apiHost;
 
     try {
-      const apiUrlRes = await axios.get(
-        "https://raw.githubusercontent.com/bdrakib6t9/HOON/main/apiUrl.json",
-        {
-          timeout: 15000
-        }
-      );
-
-      apiHost = String(
-        apiUrlRes.data?.igv || ""
-      ).replace(/\/+$/, "");
-
-      if (!apiHost) {
-        throw new Error(
-          "Instagram API URL not found"
-        );
-      }
-
+      ({ python: apiHost } = await getApiConfig());
     } catch (error) {
-      console.error(
-        "[Auto IG] API config error:",
-        error.message
-      );
-
+      console.error("[Auto IG] Shared API config error:", error.message);
       return;
     }
 
@@ -94,12 +75,12 @@ module.exports = {
 
           maxRedirects: 10,
 
-          headers: {
+          headers: apiHeaders({
             "User-Agent":
               "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
               "AppleWebKit/537.36 (KHTML, like Gecko) " +
               "Chrome/140.0.0.0 Safari/537.36"
-          },
+          }),
 
           validateStatus: status =>
             status >= 200 &&
