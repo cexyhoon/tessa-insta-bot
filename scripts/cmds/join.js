@@ -16,11 +16,11 @@ module.exports = {
     const threadID = String(args?.[0] || "").trim();
     if (!/^\d{8,}$/.test(threadID)) return message.reply("ব্যবহার: join <Instagram group thread ID>");
     const botID = String(api.getCurrentUserID());
-    if (typeof api.api?.thread?.addUsers !== "function") {
+    if (typeof api.addUserToGroup !== "function") {
       return message.reply("❌ এই hoonica version-এ group member add API পাওয়া যায়নি।");
     }
     try {
-      await api.api.thread.addUsers(threadID, [botID]);
+      const added = await api.addUserToGroup(botID, threadID);\n      if (added === false) throw new Error("Instagram did not accept the add request");
       return message.reply("✅ Group-এ bot add করার request পাঠানো হয়েছে। Instagram-এর permission/approval লাগতে পারে।");
     } catch (error) {
       return message.reply("❌ Group-এ join request পাঠানো যায়নি: " + error.message);
