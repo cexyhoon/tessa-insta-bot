@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cookie-only-instagram-session
+      - migration/node24-runtime
   pull_request:
     branches:
       - main
