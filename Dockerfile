@@ -56,6 +56,9 @@ COPY package*.json ./
 
 RUN npm install --package-lock-only --legacy-peer-deps && npm ci --omit=dev --legacy-peer-deps
 
+# Load native modules inside the same Debian image used in production.
+RUN node -e 'for (const name of ["bcrypt", "canvas", "sharp", "sqlite3", "deasync"]) { require(name); console.log(name + ": OK"); }'
+
 # Verify the bundled Chromium can actually launch in this image. This catches
 # missing shared libraries at build time instead of failing during Instagram login.
 RUN node -e 'const chromiumModule = require("@sparticuz/chromium"); const chromium = chromiumModule.default || chromiumModule; const puppeteer = require("puppeteer-core"); (async () => { const executablePath = await chromium.executablePath(); const browser = await puppeteer.launch({ executablePath, headless: chromium.headless, args: chromium.args }); const page = await browser.newPage(); await page.setContent("<title>chromium-smoke-test</title>"); console.log("Chromium launch OK:", await page.title()); await browser.close(); })().catch((error) => { console.error("Chromium smoke test failed:", error); process.exit(1); });'
