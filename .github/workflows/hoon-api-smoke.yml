@@ -1,6 +1,7 @@
 name: Shared HOON API smoke checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/shared-hoon-apis
