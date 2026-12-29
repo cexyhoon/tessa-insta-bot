@@ -36,18 +36,17 @@ jobs:
             }
           ];
 
-          const timeout = AbortSignal.timeout(45000);
           let failed = false;
 
           for (const service of services) {
-            console.log(`\\n[HOON API] ${service.name}: ${service.base}`);
+            console.log(`\n[HOON API] ${service.name}: ${service.base}`);
 
             for (const route of service.routes) {
               try {
                 const response = await fetch(`${service.base}${route}`, {
                   method: "GET",
                   redirect: "follow",
-                  signal: timeout,
+                  signal: AbortSignal.timeout(90000),
                   headers: { Accept: "application/json" }
                 });
 
@@ -66,5 +65,5 @@ jobs:
           }
 
           if (failed) process.exit(1);
-          console.log("\\nAll shared API health/route checks passed.");
+          console.log("\nAll shared API health/route checks passed.");
           NODE
