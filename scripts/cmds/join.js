@@ -20,7 +20,8 @@ module.exports = {
       return message.reply("❌ এই hoonica version-এ group member add API পাওয়া যায়নি।");
     }
     try {
-      const added = await api.addUserToGroup(botID, threadID);\n      if (added === false) throw new Error("Instagram did not accept the add request");
+      const added = await api.addUserToGroup(botID, threadID);
+      if (added === false) throw new Error("Instagram did not accept the add request");
       return message.reply("✅ Group-এ bot add করার request পাঠানো হয়েছে। Instagram-এর permission/approval লাগতে পারে।");
     } catch (error) {
       return message.reply("❌ Group-এ join request পাঠানো যায়নি: " + error.message);
