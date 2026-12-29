@@ -17,11 +17,11 @@ let cacheExpiresAt = 0;
 let configRequest = null;
 
 function normalizeBaseUrl(value, name) {
-  if (typeof value !== "string" || !/^https?:\\/\\//i.test(value.trim())) {
+  if (typeof value !== "string" || !/^https?:\/\//i.test(value.trim())) {
     throw new Error(`Invalid "${name}" API URL in apiUrl.json.`);
   }
 
-  return value.trim().replace(/\\/+$/, "");
+  return value.trim().replace(/\/+$/, "");
 }
 
 async function getApiConfig(options = {}) {
