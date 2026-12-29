@@ -27,10 +27,7 @@ module.exports = {
 
     try {
       let user = await usersData.get(targetID);
-      if (!user) {
-        await usersData.create(targetID);
-        user = await usersData.get(targetID);
-      }
+      if (!user) return message.reply("এই user-এর কোনো আগের first-seen record নেই। Bot আগে user-টিকে record করলে এই command ব্যবহার করুন।");
       const name = user?.name || await usersData.getName(targetID);
       const timestamp = user?.createdAt ? new Date(user.createdAt) : null;
       if (!timestamp || Number.isNaN(timestamp.getTime())) {
