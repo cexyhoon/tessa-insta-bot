@@ -1,11 +1,11 @@
-FROM node:22.17.0-bookworm
+FROM node:24-bookworm
 
 WORKDIR /app
 
 ENV NODE_ENV=production
 
 # Fail the image build early if the runtime drifts outside package.json engines.
-RUN node -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 22 || minor < 17) { throw new Error('This app requires Node.js >=22.17.0 <23; found ' + process.version); }"
+RUN node -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 24) { throw new Error('This app requires Node.js >=24.0.0 <25; found ' + process.version); }"
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
