@@ -6,7 +6,7 @@ module.exports = {
     version: "1.0.0",
     author: "Hoon / Instagram port",
     countDown: 10,
-    role: 2,
+    role: 5,
     shortDescription: "Remove all other members from the current Instagram group DM",
     category: "box chat",
     guide: "{pn} confirm"
