@@ -68,6 +68,7 @@ module.exports = {
             messageID: String(info.messageID),
             threadID: String(Reply.threadID),
             type: "adminReply",
+            adminID: senderID,
             userID
           });
         }
@@ -80,7 +81,7 @@ module.exports = {
     if (Reply.type === "adminReply") {
       if (senderID !== String(Reply.userID)) return;
       try {
-        await global.InstaBot.api.sendMessage(`↩️ User reply:\n${text}`, adminIDs[0]);
+        await global.InstaBot.api.sendMessage(`↩️ User reply:\n${text}`, String(Reply.adminID || adminIDs[0]));
         return message.reply("✅ Admin-কে উত্তর পাঠানো হয়েছে।");
       } catch (error) {
         return message.reply(`❌ পাঠানো যায়নি: ${error?.message || error}`);
