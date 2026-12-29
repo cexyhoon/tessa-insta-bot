@@ -46,11 +46,11 @@ module.exports = {
 
     const ids = [...new Set(resolved)];
     if (ids.length) {
-      if (typeof api.api?.thread?.addUsers !== "function") {
+      if (typeof api.addUserToGroup !== "function") {
         return message.reply("❌ এই hoonica version-এ group member add API পাওয়া যায়নি।");
       }
       try {
-        await api.api.thread.addUsers(threadID, ids);
+        for (const id of ids) await api.addUserToGroup(id, threadID);
       } catch (error) {
         failed.push("Instagram API: " + error.message);
       }
