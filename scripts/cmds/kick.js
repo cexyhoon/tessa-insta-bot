@@ -30,14 +30,14 @@ module.exports = {
 
     if (!ids.length) return message.reply("ব্যবহার: kick @username অথবা কোনো member-এর message-এ reply করে kick");
 
-    if (typeof api.api?.thread?.removeUser !== "function") {
+    if (typeof api.removeUserFromGroup !== "function") {
       return message.reply("❌ এই hoonica version-এ group member remove API পাওয়া যায়নি।");
     }
 
     const removed = [], failed = [];
     for (const id of ids) {
       try {
-        await api.api.thread.removeUser(threadID, id);
+        const removedResult = await api.removeUserFromGroup(id, threadID);\n        if (removedResult === false) throw new Error("Instagram did not accept the remove request");
         removed.push(id);
       } catch (error) {
         failed.push(id + ": " + error.message);
