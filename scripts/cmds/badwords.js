@@ -73,6 +73,8 @@ module.exports = {
   onChat: async function ({ event, message, threadsData, prefix }) {
     const body = String(event.body || "").trim();
     if (!body || !event.senderID || body.startsWith(prefix || ".")) return;
+    const firstWord = body.split(/\\s+/)[0].toLowerCase();
+    if (["badwords", "badword"].includes(firstWord)) return;
     const threadID = String(event.threadID);
     const thread = await threadsData.get(threadID);
     if (!thread || thread.isGroup === true || thread.settings?.badWords !== true) return;
