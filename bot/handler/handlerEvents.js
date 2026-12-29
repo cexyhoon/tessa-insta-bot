@@ -327,6 +327,16 @@ module.exports = function (api) {
         return true;
       }
 
+      // Enforce global adminOnly for the actual command path (including no-prefix admin commands).
+      const adminOnly = config.adminOnly || {};
+      const privilegedSender = [...(config.adminBot || []), ...(config.ownerBot || [])].map(String).includes(String(senderID));
+      if (adminOnly.enable === true && !privilegedSender && !(adminOnly.ignoreCommand || []).includes(commandName)) {
+        if (hideNotiMessage.adminOnly === false) {
+          return await message.reply(getText({ lang: langCode, head: "handlerEvents" }, "onlyAdminBot"));
+        }
+        return true;
+      }
+
       // ————————————— CHECK PERMISSION ———————————— //
       const roleConfig = getRoleConfig(command);
       const needRole = roleConfig.onStart;
