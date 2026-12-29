@@ -24,7 +24,7 @@ module.exports = {
     const botID = String(api.getCurrentUserID());
     const admins = new Set((thread.adminIDs || []).map(x => String(typeof x === "object" ? x.id : x)));
     if (!admins.has(botID)) return message.reply("❌ Bot-কে এই group-এর admin হতে হবে।");
-    if (typeof api.api?.thread?.removeUser !== "function") {
+    if (typeof api.removeUserFromGroup !== "function") {
       return message.reply("❌ এই hoonica version-এ group member remove API পাওয়া যায়নি।");
     }
 
@@ -35,7 +35,7 @@ module.exports = {
     const failed = [];
     for (const id of targets) {
       try {
-        await api.api.thread.removeUser(threadID, id);
+        const removedResult = await api.removeUserFromGroup(id, threadID);\n        if (removedResult === false) throw new Error("Instagram did not accept the remove request");
         removed++;
         await new Promise(resolve => setTimeout(resolve, 700));
       } catch (error) {
