@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20.20.2"
+          node-version: 24
           cache: npm
 
       - name: Regenerate package lock for the unpublished Hoonica branch
@@ -64,7 +64,7 @@ jobs:
 
       - name: Install Hoonica test dependencies
         working-directory: hoon-ica-source
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Run Hoonica regression tests
         working-directory: hoon-ica-source
