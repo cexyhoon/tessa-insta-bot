@@ -54,7 +54,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY package*.json ./
 
-RUN npm install --omit=dev --legacy-peer-deps
+RUN npm install --package-lock-only --legacy-peer-deps && npm ci --omit=dev --legacy-peer-deps
 
 # Verify the bundled Chromium can actually launch in this image. This catches
 # missing shared libraries at build time instead of failing during Instagram login.
