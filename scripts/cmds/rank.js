@@ -37,7 +37,7 @@ module.exports = {
     countDown: 5
   },
 
-  onStart: async function ({ event, message, usersData, api, args }) {
+  onStart: async function ({ event, message, usersData, api, args, threadsData }) {
 
     /* ===== TARGET USER ===== */
     const uid = await resolveExplicitTarget({ api, event, args }) || String(event.senderID);
@@ -86,15 +86,23 @@ module.exports = {
       avatar = await loadImage("https://i.imgur.com/7k12EPD.png");
     }
 
+    /* ===== DM-SCOPED CUSTOM COLORS ===== */
+    const custom = await threadsData.get(event.threadID, "data.customRankCard", {}) || {};
+    const mainColor = /^#[0-9a-f]{6}$/i.test(custom.mainColor || "") ? custom.mainColor : "#06070b";
+    const subColor = /^#[0-9a-f]{6}$/i.test(custom.subColor || "") ? custom.subColor : "#120a1a";
+    const accentColor = /^#[0-9a-f]{6}$/i.test(custom.accentColor || "") ? custom.accentColor : "#00f0ff";
+    const rankColor = /^#[0-9a-f]{6}$/i.test(custom.rankColor || "") ? custom.rankColor : "#ff0066";
+    const textColor = /^#[0-9a-f]{6}$/i.test(custom.textColor || "") ? custom.textColor : "#ffffff";
+
     /* ===== CANVAS ===== */
     const canvas = createCanvas(930, 300);
     const ctx = canvas.getContext("2d");
 
     /* ===== PREMIUM ULTRA DARK BACKGROUND ===== */
     const bg = ctx.createLinearGradient(0, 0, 930, 300);
-    bg.addColorStop(0, "#06070b");
+    bg.addColorStop(0, mainColor);
     bg.addColorStop(0.5, "#0b0d15");
-    bg.addColorStop(1, "#120a1a");
+    bg.addColorStop(1, subColor);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -126,9 +134,9 @@ module.exports = {
     ctx.restore();
 
     // অবতারের চারপাশের মডার্ন ডাবল রিং
-    ctx.strokeStyle = "#00f0ff";
+    ctx.strokeStyle = accentColor;
     ctx.lineWidth = 4;
-    ctx.shadowColor = "#00f0ff";
+    ctx.shadowColor = accentColor;
     ctx.shadowBlur = 15;
     ctx.beginPath();
     ctx.arc(140, 150, 78, 0, Math.PI * 2);
@@ -140,7 +148,7 @@ module.exports = {
     // ১. ইউজার নেম (উইথ শ্যাডো গ্লো)
     ctx.shadowColor = "rgba(255, 255, 255, 0.2)";
     ctx.shadowBlur = 5;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = textColor;
     ctx.font = "bold 34px Arial";
     let displayName = name.length > 16 ? name.substring(0, 16) + "..." : name;
     ctx.fillText(displayName, 250, 90);
@@ -148,7 +156,7 @@ module.exports = {
 
     // ২. ডায়নামিক মেডেল/টাইটেল (ইমোজি ছাড়া, মার্জিত আপারকেস লুক)
     ctx.font = "bold 14px Arial";
-    ctx.fillStyle = "#00f0ff";
+    ctx.fillStyle = accentColor;
     ctx.fillText(getRankTitle(level).toUpperCase(), 250, 122);
 
     // ৩. মার্জিত র‍্যাঙ্ক এবং লেভেল বক্স হেডিং
@@ -159,8 +167,8 @@ module.exports = {
 
     // র‍্যাঙ্ক ভ্যালু
     ctx.font = "bold 38px Arial";
-    ctx.fillStyle = "#ff0066";
-    ctx.shadowColor = "#ff0066";
+    ctx.fillStyle = rankColor;
+    ctx.shadowColor = rankColor;
     ctx.shadowBlur = 8;
     ctx.fillText(`${rank}`, 660, 115);
     
@@ -201,9 +209,9 @@ module.exports = {
       roundRect(ctx, barX, barY, progressWidth, barH, barRadius);
       
       const progressGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-      progressGrad.addColorStop(0, "#00f0ff");
+      progressGrad.addColorStop(0, accentColor);
       progressGrad.addColorStop(0.5, "#7000ff");
-      progressGrad.addColorStop(1, "#ff0066");
+      progressGrad.addColorStop(1, rankColor);
       
       ctx.fillStyle = progressGrad;
       ctx.shadowColor = "#7000ff";
@@ -218,7 +226,7 @@ module.exports = {
     ctx.fillText(`${Math.floor(progressFactor * 100)}% COMPLETED`, 250, 225);
     
     ctx.textAlign = "right";
-    ctx.fillStyle = "#ff0066";
+    ctx.fillStyle = rankColor;
     ctx.fillText(`NEXT LEVEL IN: ${format(remainingExp)} EXP`, 870, 225);
     ctx.textAlign = "left";
 
