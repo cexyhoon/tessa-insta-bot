@@ -156,7 +156,7 @@ module.exports = {
     // ── Resolve opponent ───────────────────────────────────
     let opponentID;
     if (event.type === "message_reply")          opponentID = event.messageReply.senderID;
-    else if (Object.keys(event.mentions).length) opponentID = Object.keys(event.mentions)[0];
+    else if (Object.keys(event.mentions || {}).length) opponentID = Object.keys(event.mentions || {})[0];
     else if (args[0] && /^\d+$/.test(args[0]))   opponentID = args[0];
 
     if (!opponentID)
@@ -165,7 +165,7 @@ module.exports = {
       return message.send("🤡 You cannot fight yourself.");
 
     try {
-      const challengerID   = event.senderID;
+      const challengerID   = String(event.senderID || event.userID || event.author || "");
       const challengerName = await usersData.getName(challengerID);
       const opponentName   = await usersData.getName(opponentID);
 
@@ -204,8 +204,8 @@ module.exports = {
   // ───────────────────────────────────────────────────────────
   onChat: async function ({ event, message, usersData }) {
     const threadID  = event.threadID;
-    const senderID  = event.senderID;
-    const input     = event.body.trim().toLowerCase();
+    const senderID  = String(event.senderID || event.userID || event.author || "");
+    const input     = String(event.body || "").trim().toLowerCase();
 
     // ── Pending challenge flow ─────────────────────────────
     const cKey      = `${threadID}_${senderID}`;
