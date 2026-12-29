@@ -20,6 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/utils/hoonApi.js
+          node --check scripts/cmds/autoig.js
+          node --check scripts/cmds/tiktok.js
       - name: Check shared API health and route availability
         run: |
           node --input-type=module <<'NODE'
