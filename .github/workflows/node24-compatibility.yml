@@ -33,6 +33,9 @@ jobs:
       - name: Install production dependencies
         run: npm ci --omit=dev --legacy-peer-deps
 
+      - name: Test outbound pacing defaults
+        run: node --test test/pacing.spec.js
+
       - name: Verify Node.js runtime
         run: node -e "if (process.versions.node.split('.')[0] !== '24') process.exit(1); console.log('Node:', process.version)"
 
