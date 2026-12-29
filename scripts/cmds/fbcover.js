@@ -29,7 +29,7 @@ module.exports = {
     }
 
     const [name, subname, email, phone, team, uid, template] = input;
-    if (!/^\\d{1,2}$/.test(template) || Number(template) < 1 || Number(template) > 16) {
+    if (!/^\d{1,2}$/.test(template) || Number(template) < 1 || Number(template) > 16) {
       return message.reply("❌ Template নম্বর 1 থেকে 16-এর মধ্যে দিন।");
     }
 
@@ -37,7 +37,8 @@ module.exports = {
     try {
       await message.reply("⏳ Facebook cover তৈরি হচ্ছে...");
       const { js: base } = await getApiConfig();
-      const response = await axios.get(`${base.replace(/\\/+$/, "")}/api/fbcover`, {
+      const url = base.replace(/\/+$/, "") + "/api/fbcover";
+      const response = await axios.get(url, {
         params: { name, subname, email, phone, team, uid, template },
         responseType: "arraybuffer",
         timeout: 60000,
@@ -58,15 +59,15 @@ module.exports = {
 
       const cache = path.join(__dirname, "cache");
       fs.mkdirSync(cache, { recursive: true });
-      outputPath = path.join(cache, `fbcover_${Date.now()}.png`);
+      outputPath = path.join(cache, "fbcover_" + Date.now() + ".png");
       fs.writeFileSync(outputPath, Buffer.from(response.data));
       return message.reply({
-        body: `🖼️ Facebook Cover Ready!\n🎨 Template: ${template}\n👤 Name: ${name}`,
+        body: "🖼️ Facebook Cover Ready!\n🎨 Template: " + template + "\n👤 Name: " + name,
         attachment: fs.createReadStream(outputPath)
       });
     } catch (error) {
       console.error("[FBCOVER]", error?.message || error);
-      return message.reply(`❌ Cover তৈরি করা যায়নি: ${error?.message || error}`);
+      return message.reply("❌ Cover তৈরি করা যায়নি: " + String(error?.message || error));
     } finally {
       if (outputPath) {
         try { fs.unlinkSync(outputPath); } catch (_) {}
