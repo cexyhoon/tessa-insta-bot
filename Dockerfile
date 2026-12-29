@@ -1,11 +1,11 @@
-FROM node:22.17.0-bookworm
+FROM node:24-bookworm
 
 WORKDIR /app
 
 ENV NODE_ENV=production
 
 # Fail the image build early if the runtime drifts outside package.json engines.
-RUN node -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 22 || minor < 17) { throw new Error('This app requires Node.js >=22.17.0 <23; found ' + process.version); }"
+RUN node -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 24) { throw new Error('This app requires Node.js >=24.0.0 <25; found ' + process.version); }"
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -54,7 +54,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY package*.json ./
 
-RUN npm install --omit=dev --legacy-peer-deps
+RUN npm install --package-lock-only --legacy-peer-deps && npm ci --omit=dev --legacy-peer-deps
+
+# Load native modules inside the same Debian image used in production.
+RUN node -e 'for (const name of ["bcrypt", "canvas", "sharp", "sqlite3", "deasync"]) { require(name); console.log(name + ": OK"); }'
 
 # Verify the bundled Chromium can actually launch in this image. This catches
 # missing shared libraries at build time instead of failing during Instagram login.
