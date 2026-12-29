@@ -17,9 +17,10 @@ module.exports = {
   onStart: async function ({ api, args, message }) {
     const query = args.join(" ").trim();
     if (!query) return message.reply("ব্যবহার: igsearch <username বা নাম>");
-    if (typeof api.searchUsers !== "function") return message.reply("❌ এই API version-এ Instagram user search method নেই।");
+    const searchUsers = api.searchUsers || api.api?.searchUsers?.bind(api.api);
+    if (typeof searchUsers !== "function") return message.reply("❌ এই API version-এ Instagram user search method নেই।");
     try {
-      const result = await api.searchUsers(query, 10);
+      const result = await searchUsers(query, 10);
       const rows = Array.isArray(result) ? result : result?.users || result?.items || [];
       if (!rows.length) return message.reply("🔎 কোনো Instagram account পাওয়া যায়নি।");
       const output = rows.slice(0, 10).map((user, index) => {
