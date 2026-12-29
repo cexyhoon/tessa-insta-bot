@@ -7,7 +7,7 @@ module.exports = {
     version: "2.0.0",
     author: "Hoon / Instagram port",
     countDown: 15,
-    role: 5,
+    role: { onStart: 5, onReply: 0 },
     shortDescription: "Broadcast a survey to saved Instagram DM contacts",
     longDescription: "Send a survey to saved 1:1 DM conversations, forward replies to bot owners, and relay owner responses.",
     category: "owner",
