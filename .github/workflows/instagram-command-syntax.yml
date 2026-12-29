@@ -1,0 +1,40 @@
+name: Instagram command syntax
+
+on:
+  push:
+    branches:
+      - feature/instagram-command-parity
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check all changed JavaScript files
+        shell: bash
+        run: |
+          set -uo pipefail
+          git fetch origin main
+          failed=0
+          count=0
+          while IFS= read -r file; do
+            [[ "$file" == scripts/* && "$file" == *.js ]] || continue
+            [[ -f "$file" ]] || continue
+            count=$((count + 1))
+            echo "::group::Checking $file"
+            if ! node --check "$file"; then
+              failed=$((failed + 1))
+              echo "::error file=$file::JavaScript syntax check failed"
+            fi
+            echo "::endgroup::"
+          done < <(git diff --name-only origin/main...HEAD)
+          echo "Checked $count changed JavaScript files; failures: $failed"
+          test "$failed" -eq 0

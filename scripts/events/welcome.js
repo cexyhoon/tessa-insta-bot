@@ -11,8 +11,10 @@ module.exports = {
 		category: "events"
 	},
 
-	onStart: async function ({ message, event, api }) {
+	onStart: async function ({ message, event, api, threadsData }) {
 		if (event.logMessageType !== "log:subscribe") return;
+		const threadData = await threadsData.get(event.threadID);
+		if (threadData?.settings?.sendWelcomeMessage === false) return;
 
 		const { threadID, author } = event;
 		const user = event.logMessageData.addedParticipants[0];
@@ -175,16 +177,12 @@ module.exports = {
 			fs.writeFileSync(imgPath, buffer);
 
 			// 🌟 মেসেজ ফরম্যাটটি আরও লাক্সারি ও প্রিমিয়াম করা হয়েছে
-			const welcomeMessage = 
-				`╭━━━ • 🌟 𝗪𝗘𝗟𝗖𝗢𝗠𝗘 🌟 • ━━━╮\n` +
-				`  ✨ 𝗛𝗲𝗹𝗹𝗼, ${userName}!\n` +
-				`   Welcome to *${threadName}*\n` +
-				`╰━━━━━━━━━━━━━━━━━━━━╯\n\n` +
-				`┌ 🏷️ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝘁𝗶𝗼𝗻:\n` +
-				`│ 👤 𝗔𝗱𝗱𝗲𝗱 𝗕𝘆 : ${adderName}\n` +
-				`│ 🔢 𝗠𝗲𝗺𝗯𝗲𝗿 𝗡𝗼: #${memberCount}\n` +
-				`└────────────────────\n\n` +
-				`Enjoy your stay and have a great time here! ❤️`;
+			const template = threadData?.data?.welcomeMessage || "╭━━━ • 🌟 WELCOME 🌟 • ━━━╮\nHello, {userName}!\nWelcome to {boxName}\nAdded by: {adderName}\nMember #{memberCount}\nEnjoy your stay! ❤️";
+			const welcomeMessage = template
+				.replace(/\{userName\}|\{userNameTag\}/g, userName)
+				.replace(/\{boxName\}|\{threadName\}/g, threadName)
+				.replace(/\{adderName\}/g, adderName)
+				.replace(/\{memberCount\}/g, String(memberCount));
 
 			await message.send({
 				body: welcomeMessage,

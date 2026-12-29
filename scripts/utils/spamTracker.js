@@ -128,6 +128,20 @@ async function getThreadActivity(days = 30) {
     .sort((a, b) => b.lastActivity - a.lastActivity);
 }
 
+async function getThreadUserActivity(threadID, days = 30) {
+  const data = await readState();
+  const cutoff = Date.now() - Math.max(1, Number(days) || 30) * 24 * 60 * 60 * 1000;
+  const latest = {};
+  for (const item of data.events) {
+    if (String(item.threadID) !== String(threadID) || !item.senderID) continue;
+    const createdAt = Number(item.createdAt) || 0;
+    if (createdAt >= cutoff && createdAt > (latest[String(item.senderID)] || 0)) {
+      latest[String(item.senderID)] = createdAt;
+    }
+  }
+  return latest;
+}
+
 async function getCount(type, key) {
   const data = await readState();
   const source = type === "user" ? data.users :
