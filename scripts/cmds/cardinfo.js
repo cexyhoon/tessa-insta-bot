@@ -52,9 +52,7 @@ module.exports = {
       ctx.fillRect(0, 0, 1000, 560);
 
       ctx.fillStyle = "rgba(255,255,255,0.08)";
-      ctx.beginPath();
-      ctx.roundRect(35, 35, 930, 490, 32);
-      ctx.fill();
+      ctx.fillRect(35, 35, 930, 490);
 
       ctx.save();
       ctx.beginPath();
