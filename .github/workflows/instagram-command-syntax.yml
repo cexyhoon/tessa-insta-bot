@@ -1,0 +1,25 @@
+name: Instagram command syntax
+
+on:
+  push:
+    branches:
+      - feature/instagram-command-parity
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check every command file
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          for file in scripts/cmds/*.js; do
+            node --check "$file"
+            count=$((count + 1))
+          done
+          echo "Syntax OK: $count command files"
